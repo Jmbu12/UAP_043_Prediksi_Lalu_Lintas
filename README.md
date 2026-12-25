@@ -291,7 +291,7 @@ Model terbaik kemudian disimpan dalam format Pickle dan diintegrasikan ke dalam 
 
 | Informasi | Tautan / Status |
 |---|---|
-| Repository GitHub | [TrafficPredict – GitHub](https://github.com/USERNAME/Prediksi_Lalu_Lintas) |
+| Repository GitHub | [TrafficPredict – GitHub] (https://github.com/Jmbu12/UAP_043_Prediksi_Lalu_Lintas.git) |
 | Dataset | [UCI Repository](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) |
 | Demo Lokal | http://localhost:8501 |
 | Aplikasi Online | Belum tersedia |
