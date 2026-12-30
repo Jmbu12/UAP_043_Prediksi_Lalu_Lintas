@@ -4,11 +4,12 @@ import pandas as pd
 import numpy as np
 import joblib
 import json
+import os
 
 
-# ==================================================
+# =========================================================
 # 1. KONFIGURASI HALAMAN
-# ==================================================
+# =========================================================
 
 st.set_page_config(
     page_title="Traffic Analytics",
@@ -18,17 +19,14 @@ st.set_page_config(
 )
 
 
-# ==================================================
-# 2. CUSTOM CSS - BLACK & GOLD THEME
-# ==================================================
+# =========================================================
+# 2. CUSTOM CSS - BLACK & GOLD
+# =========================================================
 
 st.markdown("""
 <style>
 
-/* ================================================
-   GLOBAL BACKGROUND
-================================================ */
-
+/* GLOBAL */
 .stApp {
     background-color: #0B0B0D;
     color: #F5F5F5;
@@ -38,94 +36,66 @@ st.markdown("""
     background-color: #0B0B0D;
 }
 
-/* Mengatur area konten */
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
 }
 
-
-/* ================================================
-   SIDEBAR
-================================================ */
-
+/* SIDEBAR */
 [data-testid="stSidebar"] {
     background-color: #111113;
-    border-right: 1px solid #493C1D;
+    border-right: 1px solid #51431F;
 }
 
 [data-testid="stSidebar"] * {
     color: #F5F5F5;
 }
 
-[data-testid="stSidebar"] h1 {
-    color: #D4AF37 !important;
-    font-weight: 800;
-}
-
+[data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3 {
     color: #D4AF37 !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
-    color: #A7A7A7 !important;
-}
-
-/* Radio navigasi */
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    color: #E5E5E5 !important;
-}
-
-
-/* ================================================
-   JUDUL DAN SUBJUDUL
-================================================ */
-
+/* TITLE */
 .main-title {
     font-size: 34px;
     font-weight: 800;
-    color: #D4AF37 !important;
+    color: #D4AF37;
     margin-bottom: 5px;
 }
 
 .subtitle {
-    color: #A7A7A7 !important;
+    color: #AAAAAA;
     font-size: 15px;
     margin-bottom: 25px;
 }
 
 .section-title {
-    color: #D4AF37 !important;
+    color: #D4AF37;
     font-size: 23px;
     font-weight: 700;
     margin-top: 15px;
 }
 
-/* Judul konten */
+/* GENERAL TEXT */
 [data-testid="stMain"] h1,
 [data-testid="stMain"] h2,
 [data-testid="stMain"] h3 {
     color: #D4AF37;
 }
 
-/* Teks umum */
 [data-testid="stMain"] p,
 [data-testid="stMain"] label {
     color: #E0E0E0;
 }
 
-
-/* ================================================
-   METRIC CARDS
-================================================ */
-
+/* METRIC CARDS */
 [data-testid="stMetric"] {
     background-color: #18181B;
     padding: 20px;
     border-radius: 14px;
     border: 1px solid #51431F;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
 
 [data-testid="stMetricLabel"] {
@@ -136,98 +106,40 @@ st.markdown("""
     color: #F5D98B !important;
 }
 
-[data-testid="stMetricDelta"] {
-    color: #D4AF37 !important;
-}
-
-
-/* ================================================
-   INPUT FORM
-================================================ */
-
+/* INPUT */
 [data-testid="stMain"] input,
 [data-testid="stMain"] textarea {
     background-color: #202024 !important;
     color: #FFFFFF !important;
     border: 1px solid #51431F !important;
-    border-radius: 8px !important;
 }
 
-/* Selectbox */
+/* SELECTBOX */
 [data-testid="stMain"] [data-baseweb="select"] > div {
     background-color: #202024 !important;
     border: 1px solid #51431F !important;
 }
 
 [data-testid="stMain"] [data-baseweb="select"] span {
-    color: #F5F5F5 !important;
-}
-
-/* Dropdown menu */
-[data-baseweb="popover"] {
-    background-color: #202024 !important;
-}
-
-[data-baseweb="menu"] {
-    background-color: #202024 !important;
-}
-
-[data-baseweb="menu"] * {
     color: #FFFFFF !important;
 }
 
-/* Date dan time input */
-[data-testid="stDateInput"],
-[data-testid="stTimeInput"] {
-    color: #FFFFFF;
-}
-
-/* Slider */
-[data-testid="stSlider"] {
-    color: #D4AF37;
-}
-
-[data-testid="stSlider"] [role="slider"] {
-    background-color: #D4AF37;
-}
-
-
-/* ================================================
-   BUTTON
-================================================ */
-
+/* BUTTON */
 .stButton > button {
-    background: linear-gradient(
-        135deg,
-        #D4AF37,
-        #B58B25
-    );
-
+    background: linear-gradient(135deg, #D4AF37, #B58B25);
     color: #111111 !important;
     border: none;
     border-radius: 9px;
     font-weight: 700;
-    padding: 11px 20px;
     transition: 0.3s;
 }
 
 .stButton > button:hover {
     background: #F5D98B;
     color: #000000 !important;
-    border: none;
-    box-shadow: 0 0 15px rgba(212,175,55,0.25);
 }
 
-/* Tombol fokus */
-.stButton > button:focus {
-    border: 1px solid #F5D98B;
-}
-
-
-/* ================================================
-   RESULT CARD
-================================================ */
-
+/* RESULT CARD */
 .result-card {
     background-color: #18181B;
     padding: 22px;
@@ -237,43 +149,30 @@ st.markdown("""
     margin-top: 15px;
 }
 
-
-/* ================================================
-   DATAFRAME DAN TABEL
-================================================ */
-
-[data-testid="stDataFrame"] {
+/* INFO CARD */
+.info-card {
     background-color: #18181B;
+    padding: 18px;
+    border-radius: 12px;
     border: 1px solid #51431F;
-    border-radius: 10px;
+    margin-bottom: 10px;
 }
 
-
-/* ================================================
-   ALERT DAN NOTIFIKASI
-================================================ */
-
-[data-testid="stAlert"] {
-    border-radius: 10px;
-}
-
-
-/* ================================================
-   DIVIDER
-================================================ */
-
+/* DIVIDER */
 hr {
     border-color: #51431F !important;
 }
 
+/* DATAFRAME */
+[data-testid="stDataFrame"] {
+    border: 1px solid #51431F;
+    border-radius: 10px;
+}
 
-/* ================================================
-   FOOTER
-================================================ */
-
+/* FOOTER */
 .footer {
     text-align: center;
-    color: #999999 !important;
+    color: #999999;
     font-size: 12px;
     padding: 25px;
     border-top: 1px solid #39301B;
@@ -284,46 +183,46 @@ hr {
 """, unsafe_allow_html=True)
 
 
-# ==================================================
-# 3. MEMUAT MODEL DAN DATA
-# ==================================================
+# =========================================================
+# 3. PATH FILE
+# =========================================================
+
+MODEL_PATH = "Models/best_model.pkl"
+METRICS_PATH = "Models/model_metrics.json"
+
+DATASET_PATH = "Data/Metro_Interstate_Traffic_Volume.csv.gz"
+
+COMPARISON_PATH = "Results/model_comparison.csv"
+
+PREDICTION_GRAPH_PATH = "Results/prediksi_vs_aktual.png"
+
+
+# =========================================================
+# 4. MEMUAT MODEL DAN DATA
+# =========================================================
 
 @st.cache_resource
 def load_model():
-
-    return joblib.load(
-        "Models/best_model.pkl"
-    )
+    return joblib.load(MODEL_PATH)
 
 
 @st.cache_data
 def load_metrics():
-
-    with open(
-        "Models/model_metrics.json",
-        "r"
-    ) as file:
-
+    with open(METRICS_PATH, "r") as file:
         return json.load(file)
 
 
 @st.cache_data
 def load_comparison():
-
-    return pd.read_csv(
-        "Results/model_comparison.csv"
-    )
+    return pd.read_csv(COMPARISON_PATH)
 
 
 @st.cache_data
 def load_weather_data():
 
     df = pd.read_csv(
-        "Data/Metro_Interstate_Traffic_Volume.csv.gz",
-        usecols=[
-            "weather_main",
-            "holiday"
-        ]
+        DATASET_PATH,
+        usecols=["weather_main", "holiday"]
     )
 
     weather_options = sorted(
@@ -337,7 +236,7 @@ def load_weather_data():
     return weather_options, holiday_options
 
 
-# Memuat seluruh kebutuhan aplikasi
+# MEMUAT SELURUH KEBUTUHAN
 
 try:
 
@@ -351,28 +250,23 @@ try:
 
 except Exception as e:
 
-    st.error(
-        f"Gagal memuat model atau dataset: {e}"
-    )
-
+    st.error(f"Gagal memuat aplikasi: {e}")
     st.stop()
 
 
-# ==================================================
-# 4. SIDEBAR NAVIGASI
-# ==================================================
+# =========================================================
+# 5. SIDEBAR NAVIGASI
+# =========================================================
 
 with st.sidebar:
 
     st.markdown("# 🚦 TRAFFIC AI")
 
-    st.caption(
-        "TRAFFIC ANALYTICS SYSTEM"
-    )
+    st.caption("TRAFFIC ANALYTICS SYSTEM")
 
     st.divider()
 
-    st.markdown("### MENU UTAMA")
+    st.markdown("### NAVIGASI")
 
     halaman = st.radio(
         "Pilih Halaman",
@@ -388,28 +282,20 @@ with st.sidebar:
 
     st.markdown("### MODEL AKTIF")
 
-    st.success(
-        metrics["algorithm"]
-    )
+    st.success(metrics["algorithm"])
 
-    st.caption(
-        "Machine Learning Traffic Prediction"
-    )
+    st.caption("Machine Learning Traffic Prediction")
 
     st.divider()
 
-    st.caption(
-        "BLACK & GOLD EDITION"
-    )
+    st.caption("BLACK & GOLD EDITION")
 
 
-# ==================================================
-# 5. HALAMAN DASHBOARD
-# ==================================================
+# =========================================================
+# 6. HALAMAN DASHBOARD
+# =========================================================
 
 if halaman == "🏠 Dashboard":
-
-    # HEADER
 
     st.markdown(
         '<div class="main-title">'
@@ -426,41 +312,29 @@ if halaman == "🏠 Dashboard":
         unsafe_allow_html=True
     )
 
-
-    # ----------------------------------------------
-    # KPI CARDS
-    # ----------------------------------------------
+    # KPI
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-
         st.metric(
-            label="MODEL TERBAIK",
-            value=metrics["algorithm"]
+            "MODEL TERBAIK",
+            metrics["algorithm"]
         )
 
     with col2:
-
         st.metric(
-            label="R² SCORE",
-            value=f'{metrics["r2"] * 100:.2f}%'
+            "R² SCORE",
+            f'{metrics["r2"] * 100:.2f}%'
         )
 
     with col3:
-
         st.metric(
-            label="RMSE",
-            value=f'{metrics["rmse"]:,.2f}'
+            "RMSE",
+            f'{metrics["rmse"]:,.2f}'
         )
 
-
     st.divider()
-
-
-    # ----------------------------------------------
-    # FORM INPUT
-    # ----------------------------------------------
 
     st.markdown(
         '<div class="section-title">'
@@ -470,13 +344,11 @@ if halaman == "🏠 Dashboard":
     )
 
     st.write(
-        "Masukkan informasi waktu dan kondisi cuaca "
+        "Masukkan informasi waktu dan cuaca "
         "untuk mendapatkan estimasi volume kendaraan."
     )
 
-
     col1, col2 = st.columns(2)
-
 
     with col1:
 
@@ -500,7 +372,6 @@ if halaman == "🏠 Dashboard":
             "🌤️ Kondisi Cuaca",
             weather_options
         )
-
 
     with col2:
 
@@ -530,13 +401,9 @@ if halaman == "🏠 Dashboard":
             ["Tidak ada hari libur"] + holiday_options
         )
 
-
     st.divider()
 
-
-    # ----------------------------------------------
-    # TOMBOL PREDIKSI
-    # ----------------------------------------------
+    # PREDIKSI
 
     if st.button(
         "🚀 PREDIKSI VOLUME KENDARAAN",
@@ -544,15 +411,10 @@ if halaman == "🏠 Dashboard":
         use_container_width=True
     ):
 
-        # Menggabungkan tanggal dan waktu
-
         date_time = pd.Timestamp.combine(
             tanggal,
             waktu
         )
-
-
-        # Menyiapkan nilai hari libur
 
         holiday_value = (
             np.nan
@@ -560,83 +422,53 @@ if halaman == "🏠 Dashboard":
             else pilihan_hari_libur
         )
 
-
-        # Menyiapkan data input
-
         input_data = pd.DataFrame([{
 
             "hour": date_time.hour,
-
             "day": date_time.day,
-
             "month": date_time.month,
-
             "dayofweek": date_time.dayofweek,
 
-            # Mengubah Celsius menjadi Kelvin
+            # Celsius ke Kelvin
             "temp": suhu + 273.15,
 
             "rain_1h": hujan,
-
             "snow_1h": salju,
-
             "clouds_all": awan,
-
             "weather_main": cuaca,
-
             "holiday": holiday_value
 
         }])
 
-
-        # Melakukan prediksi
-
         try:
 
-            prediction = model.predict(
-                input_data
-            )[0]
+            prediction = model.predict(input_data)[0]
 
-            prediction = max(
-                0,
-                round(prediction)
-            )
-
-
-            # Menampilkan hasil prediksi
+            prediction = max(0, round(prediction))
 
             st.markdown(
                 '<div class="result-card">',
                 unsafe_allow_html=True
             )
 
-            st.subheader(
-                "📊 HASIL PREDIKSI"
-            )
+            st.subheader("📊 HASIL PREDIKSI")
 
             st.metric(
-                label="Estimasi Volume Kendaraan",
-                value=f"{prediction:,} kendaraan/jam"
+                "Estimasi Volume Kendaraan",
+                f"{prediction:,} kendaraan/jam"
             )
 
             st.write(
-                f"Tanggal pengamatan: "
-                f"**{tanggal.strftime('%d-%m-%Y')}**"
+                f"Tanggal: **{tanggal.strftime('%d-%m-%Y')}**"
             )
 
             st.write(
-                f"Waktu pengamatan: "
-                f"**{waktu.strftime('%H:%M')}**"
+                f"Waktu: **{waktu.strftime('%H:%M')}**"
             )
 
-            st.markdown(
-                "</div>",
-                unsafe_allow_html=True
-            )
+            st.markdown("</div>", unsafe_allow_html=True)
 
-            st.success(
-                "Prediksi berhasil dilakukan!"
-            )
+            st.success("Prediksi berhasil dilakukan!")
 
             st.caption(
                 "Hasil merupakan estimasi berdasarkan model "
@@ -645,17 +477,9 @@ if halaman == "🏠 Dashboard":
 
         except Exception as e:
 
-            st.error(
-                f"Prediksi gagal dilakukan: {e}"
-            )
-
+            st.error(f"Prediksi gagal: {e}")
 
     st.divider()
-
-
-    # ----------------------------------------------
-    # RINGKASAN MODEL
-    # ----------------------------------------------
 
     st.markdown(
         '<div class="section-title">'
@@ -665,15 +489,15 @@ if halaman == "🏠 Dashboard":
     )
 
     st.write(
-        f"Model yang digunakan untuk melakukan prediksi "
-        f"adalah **{metrics['algorithm']}** dengan nilai "
-        f"R² sebesar **{metrics['r2'] * 100:.2f}%**."
+        f"Model yang digunakan adalah **{metrics['algorithm']}** "
+        f"dengan nilai R² sebesar "
+        f"**{metrics['r2'] * 100:.2f}%**."
     )
 
 
-# ==================================================
-# 6. HALAMAN MODEL DAN EVALUASI
-# ==================================================
+# =========================================================
+# 7. HALAMAN MODEL DAN EVALUASI
+# =========================================================
 
 elif halaman == "🤖 Model & Evaluasi":
 
@@ -681,79 +505,97 @@ elif halaman == "🤖 Model & Evaluasi":
 
     st.markdown(
         '<div class="main-title">'
-        'MODEL PERFORMANCE'
+        'MODEL PERFORMANCE & EVALUATION'
         '</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
         '<div class="subtitle">'
-        'Perbandingan performa algoritma Machine Learning '
-        'untuk prediksi volume lalu lintas.'
+        'Analisis performa, perbandingan algoritma, '
+        'dan evaluasi model Machine Learning.'
         '</div>',
         unsafe_allow_html=True
     )
 
+    # -----------------------------------------------------
+    # A. PERFORMANCE OVERVIEW
+    # -----------------------------------------------------
 
-    # ----------------------------------------------
-    # MODEL TERBAIK
-    # ----------------------------------------------
-
-    st.success(
-        f"🏆 Model terbaik berdasarkan RMSE terendah: "
-        f"{metrics['algorithm']}"
+    st.markdown(
+        '<div class="section-title">'
+        '📊 PERFORMANCE OVERVIEW'
+        '</div>',
+        unsafe_allow_html=True
     )
 
-
-    # ----------------------------------------------
-    # KPI EVALUASI
-    # ----------------------------------------------
-
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     with col1:
+
+        st.metric(
+            "MODEL TERBAIK",
+            metrics["algorithm"]
+        )
+
+    with col2:
 
         st.metric(
             "MAE",
             f'{metrics["mae"]:,.2f}'
         )
 
-    with col2:
+    with col3:
 
         st.metric(
             "RMSE",
             f'{metrics["rmse"]:,.2f}'
         )
 
-    with col3:
+    with col4:
 
         st.metric(
             "R² SCORE",
             f'{metrics["r2"] * 100:.2f}%'
         )
 
+    st.success(
+        f"🏆 Model terbaik berdasarkan RMSE terendah: "
+        f"{metrics['algorithm']}"
+    )
 
     st.divider()
 
-
-    # ----------------------------------------------
-    # TABEL PERBANDINGAN
-    # ----------------------------------------------
+    # -----------------------------------------------------
+    # B. MODEL COMPARISON
+    # -----------------------------------------------------
 
     st.markdown(
         '<div class="section-title">'
-        '📋 PERBANDINGAN ALGORITMA'
+        '⚖️ MODEL COMPARISON'
         '</div>',
         unsafe_allow_html=True
     )
 
     st.write(
-        "Berikut merupakan hasil evaluasi "
-        "Random Forest dan XGBoost."
+        "Perbandingan performa antara Random Forest "
+        "dan XGBoost berdasarkan data testing."
+    )
+
+    comparison_display = result_df.copy()
+
+    comparison_display["Status"] = comparison_display[
+        "Model"
+    ].apply(
+        lambda name: (
+            "🏆 Model Terbaik"
+            if name == metrics["algorithm"]
+            else "Model Pembanding"
+        )
     )
 
     st.dataframe(
-        result_df.style.format({
+        comparison_display.style.format({
             "MAE": "{:.2f}",
             "RMSE": "{:.2f}",
             "R2": "{:.4f}"
@@ -762,99 +604,268 @@ elif halaman == "🤖 Model & Evaluasi":
         hide_index=True
     )
 
-
     st.divider()
 
-
-    # ----------------------------------------------
-    # GRAFIK MAE
-    # ----------------------------------------------
-
-    st.subheader(
-        "📊 PERBANDINGAN MAE"
-    )
-
-    st.caption(
-        "Semakin rendah nilai MAE, semakin kecil "
-        "rata-rata kesalahan prediksi."
-    )
-
-    st.bar_chart(
-        result_df.set_index("Model")["MAE"],
-        color="#D4AF37"
-    )
-
-
-    # ----------------------------------------------
-    # GRAFIK RMSE
-    # ----------------------------------------------
-
-    st.subheader(
-        "📈 PERBANDINGAN RMSE"
-    )
-
-    st.caption(
-        "RMSE yang lebih rendah menunjukkan "
-        "kesalahan prediksi yang lebih kecil."
-    )
-
-    st.bar_chart(
-        result_df.set_index("Model")["RMSE"],
-        color="#F5D98B"
-    )
-
-
-    # ----------------------------------------------
-    # GRAFIK R2
-    # ----------------------------------------------
-
-    st.subheader(
-        "🎯 PERBANDINGAN R² SCORE"
-    )
-
-    st.caption(
-        "Semakin mendekati 1, semakin baik "
-        "kemampuan model menjelaskan variasi data."
-    )
-
-    st.bar_chart(
-        result_df.set_index("Model")["R2"],
-        color="#B58B25"
-    )
-
-
-    st.divider()
-
-
-    # ----------------------------------------------
-    # PENJELASAN ALGORITMA
-    # ----------------------------------------------
+    # -----------------------------------------------------
+    # C. INTERACTIVE CHARTS
+    # -----------------------------------------------------
 
     st.markdown(
         '<div class="section-title">'
-        '🧠 ALGORITMA YANG DIGUNAKAN'
+        '📈 INTERACTIVE MODEL VISUALIZATION'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Pilih metrik evaluasi untuk melihat "
+        "perbandingan performa setiap algoritma."
+    )
+
+    pilihan_metrik = st.selectbox(
+        "Pilih Metrik Evaluasi",
+        ["MAE", "RMSE", "R2"],
+        format_func=lambda x: {
+            "MAE": "MAE - Mean Absolute Error",
+            "RMSE": "RMSE - Root Mean Squared Error",
+            "R2": "R² - Coefficient of Determination"
+        }[x]
+    )
+
+    chart_data = result_df.set_index("Model")[
+        [pilihan_metrik]
+    ]
+
+    st.bar_chart(
+        chart_data,
+        color="#D4AF37",
+        height=350
+    )
+
+    if pilihan_metrik == "MAE":
+
+        st.info(
+            "MAE mengukur rata-rata selisih absolut "
+            "antara nilai aktual dan hasil prediksi. "
+            "Semakin rendah nilainya, semakin baik."
+        )
+
+    elif pilihan_metrik == "RMSE":
+
+        st.info(
+            "RMSE mengukur besarnya kesalahan prediksi "
+            "dengan memberikan penalti lebih besar "
+            "pada kesalahan yang besar. "
+            "Semakin rendah nilainya, semakin baik."
+        )
+
+    else:
+
+        st.info(
+            "R² menunjukkan seberapa baik model "
+            "menjelaskan variasi pada data target. "
+            "Semakin mendekati 1, semakin baik."
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # D. DETAIL METRIK EVALUASI
+    # -----------------------------------------------------
+
+    st.markdown(
+        '<div class="section-title">'
+        '📚 UNDERSTANDING EVALUATION METRICS'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    with st.expander("MAE - Mean Absolute Error"):
+
+        st.write(
+            "MAE merupakan rata-rata nilai absolut "
+            "dari selisih antara nilai aktual dan "
+            "nilai prediksi."
+        )
+
+        st.latex(
+            r"MAE = \frac{1}{n}"
+            r"\sum_{i=1}^{n}|y_i-\hat{y}_i|"
+        )
+
+        st.write(
+            "MAE yang lebih kecil menunjukkan "
+            "rata-rata kesalahan prediksi yang lebih kecil."
+        )
+
+    with st.expander("RMSE - Root Mean Squared Error"):
+
+        st.write(
+            "RMSE merupakan akar dari rata-rata "
+            "kuadrat kesalahan prediksi."
+        )
+
+        st.latex(
+            r"RMSE = \sqrt{\frac{1}{n}"
+            r"\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}"
+        )
+
+        st.write(
+            "RMSE lebih sensitif terhadap kesalahan "
+            "prediksi yang memiliki nilai besar."
+        )
+
+    with st.expander("R² - Coefficient of Determination"):
+
+        st.write(
+            "R² mengukur kemampuan model dalam "
+            "menjelaskan variasi nilai target."
+        )
+
+        st.latex(
+            r"R^2 = 1 - "
+            r"\frac{SS_{res}}{SS_{tot}}"
+        )
+
+        st.write(
+            "Nilai R² yang mendekati 1 menunjukkan "
+            "kemampuan penjelasan model yang lebih baik."
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # E. FEATURE IMPORTANCE
+    # -----------------------------------------------------
+
+    st.markdown(
+        '<div class="section-title">'
+        '🎯 FEATURE IMPORTANCE'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Feature Importance menunjukkan kontribusi relatif "
+        "setiap fitur dalam proses prediksi berdasarkan "
+        "model yang terpilih."
+    )
+
+    try:
+
+        trained_algorithm = model.named_steps["model"]
+
+        preprocessor = model.named_steps["preprocessor"]
+
+        importances = trained_algorithm.feature_importances_
+
+        feature_names = preprocessor.get_feature_names_out()
+
+        importance_df = pd.DataFrame({
+
+            "Feature": feature_names,
+
+            "Importance": importances
+
+        })
+
+        importance_df = importance_df.sort_values(
+            by="Importance",
+            ascending=False
+        ).head(10)
+
+        importance_df["Feature"] = (
+            importance_df["Feature"]
+            .str.replace("num__", "", regex=False)
+            .str.replace("cat__", "", regex=False)
+        )
+
+        importance_df = importance_df.set_index("Feature")
+
+        st.bar_chart(
+            importance_df,
+            color="#D4AF37",
+            horizontal=True,
+            height=400
+        )
+
+        st.caption(
+            "Menampilkan 10 fitur dengan nilai importance tertinggi."
+        )
+
+    except Exception as e:
+
+        st.warning(
+            f"Feature Importance tidak tersedia: {e}"
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # F. ACTUAL VS PREDICTION
+    # -----------------------------------------------------
+
+    st.markdown(
+        '<div class="section-title">'
+        '🔍 ACTUAL VS PREDICTION'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Visualisasi perbandingan nilai volume kendaraan "
+        "aktual dengan hasil prediksi model terbaik."
+    )
+
+    if os.path.exists(PREDICTION_GRAPH_PATH):
+
+        st.image(
+            PREDICTION_GRAPH_PATH,
+            caption=(
+                "Perbandingan volume lalu lintas aktual "
+                "dan hasil prediksi model terbaik."
+            ),
+            use_container_width=True
+        )
+
+        st.caption(
+            "Garis diagonal pada grafik menunjukkan "
+            "posisi prediksi yang sama dengan nilai aktual."
+        )
+
+    else:
+
+        st.warning(
+            "Grafik prediksi_vs_aktual.png belum ditemukan "
+            "di folder Results."
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # G. ALGORITHM INFORMATION
+    # -----------------------------------------------------
+
+    st.markdown(
+        '<div class="section-title">'
+        '🧠 ALGORITHM INFORMATION'
         '</div>',
         unsafe_allow_html=True
     )
 
     col1, col2 = st.columns(2)
 
-
     with col1:
 
-        st.markdown(
-            "### 🌳 RANDOM FOREST"
-        )
+        st.markdown("### 🌳 Random Forest")
 
         st.write(
-            "Random Forest merupakan algoritma ensemble "
+            "Random Forest adalah algoritma ensemble "
             "yang menggabungkan banyak Decision Tree "
             "untuk menghasilkan prediksi."
         )
 
-        st.markdown(
-            "**Parameter utama:**"
-        )
+        st.markdown("**Parameter yang digunakan:**")
 
         st.code("""
 n_estimators = 100
@@ -862,23 +873,17 @@ random_state = 42
 n_jobs = -1
         """)
 
-
     with col2:
 
-        st.markdown(
-            "### ⚡ XGBOOST"
-        )
+        st.markdown("### ⚡ XGBoost")
 
         st.write(
-            "XGBoost merupakan algoritma boosting "
-            "yang membangun pohon keputusan secara "
-            "bertahap untuk memperbaiki kesalahan "
-            "prediksi sebelumnya."
+            "XGBoost adalah algoritma boosting yang "
+            "membangun pohon keputusan secara bertahap "
+            "untuk memperbaiki kesalahan prediksi."
         )
 
-        st.markdown(
-            "**Parameter utama:**"
-        )
+        st.markdown("**Parameter yang digunakan:**")
 
         st.code("""
 n_estimators = 100
@@ -887,36 +892,221 @@ learning_rate = 0.1
 random_state = 42
         """)
 
-
     st.divider()
 
+    # -----------------------------------------------------
+    # H. AUTOMATIC EVALUATION INSIGHTS
+    # -----------------------------------------------------
 
-    # ----------------------------------------------
-    # KESIMPULAN EVALUASI
-    # ----------------------------------------------
 
-    st.markdown(
-        '<div class="section-title">'
-        '🏆 KESIMPULAN EVALUASI'
-        '</div>',
-        unsafe_allow_html=True
+    required_columns = ["Model", "MAE", "RMSE", "R2"]
+
+    # Memeriksa ketersediaan data
+    if result_df is not None and not result_df.empty:
+
+        if all(col in result_df.columns for col in required_columns):
+
+            # Mengubah metrik menjadi angka
+            evaluation_df = result_df.copy()
+
+            for col in ["MAE", "RMSE", "R2"]:
+                evaluation_df[col] = pd.to_numeric(
+                    evaluation_df[col],
+                    errors="coerce"
+                )
+
+            evaluation_df = evaluation_df.dropna(
+                subset=["MAE", "RMSE", "R2"]
+            )
+
+            if not evaluation_df.empty:
+
+                # Mencari model terbaik berdasarkan RMSE
+                best_row = evaluation_df.loc[
+                    evaluation_df["RMSE"].idxmin()
+                ]
+
+                best_model = best_row["Model"]
+                best_mae = float(best_row["MAE"])
+                best_rmse = float(best_row["RMSE"])
+                best_r2 = float(best_row["R2"])
+
+                # Mencari model pembanding
+                other_models = evaluation_df[
+                    evaluation_df["Model"] != best_model
+                ]
+
+                # Ringkasan hasil evaluasi
+                st.markdown(
+                    '<div class="result-card">',
+                    unsafe_allow_html=True
+                )
+
+                st.subheader("🏆 Kesimpulan Hasil Evaluasi")
+
+                st.success(
+                    f"{best_model} merupakan model terbaik "
+                    "berdasarkan nilai RMSE terendah."
+                )
+
+                col1, col2, col3 = st.columns(3)
+
+                with col1:
+                    st.metric(
+                        "BEST MAE",
+                        f"{best_mae:,.2f}"
+                    )
+
+                with col2:
+                    st.metric(
+                        "BEST RMSE",
+                        f"{best_rmse:,.2f}"
+                    )
+
+                with col3:
+                    st.metric(
+                        "BEST R² SCORE",
+                        f"{best_r2 * 100:.2f}%"
+                    )
+
+                st.markdown("</div>", unsafe_allow_html=True)
+
+                st.markdown("### 📊 ANALISIS PERFORMA MODEL")
+
+                # 1. MAE
+                st.markdown("**1. Mean Absolute Error (MAE)**")
+
+                st.write(
+                    f"Model {best_model} memiliki MAE sebesar "
+                    f"{best_mae:,.2f}. Artinya, rata-rata "
+                    "selisih absolut antara hasil prediksi "
+                    "dan nilai aktual sebesar angka tersebut."
+                )
+
+                # 2. RMSE
+                st.markdown("**2. Root Mean Squared Error (RMSE)**")
+
+                st.write(
+                    f"Nilai RMSE sebesar {best_rmse:,.2f}. "
+                    "Semakin rendah nilai RMSE, semakin kecil "
+                    "kesalahan prediksi model."
+                )
+
+                # 3. R2
+                st.markdown("**3. R-Squared (R²)**")
+
+                if best_r2 >= 0.90:
+
+                    st.write(
+                        f"Nilai R² sebesar {best_r2 * 100:.2f}% "
+                        "menunjukkan bahwa model mampu menjelaskan "
+                        "sebagian besar variasi pada data target."
+                    )
+
+                elif best_r2 >= 0.70:
+
+                    st.write(
+                        f"Nilai R² sebesar {best_r2 * 100:.2f}% "
+                        "menunjukkan kemampuan model yang cukup baik "
+                        "dalam menjelaskan variasi data."
+                    )
+
+                else:
+
+                    st.write(
+                        f"Nilai R² sebesar {best_r2 * 100:.2f}% "
+                        "menunjukkan bahwa masih terdapat ruang "
+                        "untuk meningkatkan kemampuan model."
+                    )
+
+                # 4. Perbandingan model
+                if not other_models.empty:
+
+                    other_row = other_models.loc[
+                        other_models["RMSE"].idxmin()
+                    ]
+
+                    other_model = other_row["Model"]
+                    other_rmse = float(other_row["RMSE"])
+
+                    rmse_difference = other_rmse - best_rmse
+
+                    st.markdown("**4. Perbandingan Algoritma**")
+
+                    st.write(
+                        f"Dibandingkan dengan {other_model}, "
+                        f"{best_model} memiliki nilai RMSE "
+                        f"{abs(rmse_difference):,.2f} lebih rendah."
+                    )
+
+                    if other_rmse > 0 and rmse_difference > 0:
+
+                        improvement = (
+                            rmse_difference / other_rmse
+                        ) * 100
+
+                        st.info(
+                            f"RMSE {best_model} lebih rendah sekitar "
+                            f"{improvement:.2f}% dibandingkan "
+                            f"{other_model}."
+                        )
+
+                st.divider()
+
+                # Kesimpulan akhir
+                st.markdown("### 💡 FINAL EVALUATION")
+
+                st.markdown(
+                    f"""
+                    <div class="info-card">
+                        Berdasarkan hasil evaluasi, <b>{best_model}</b>
+                        menjadi algoritma terbaik di antara model
+                        yang diuji berdasarkan nilai RMSE terendah.
+
+                        Model memperoleh MAE sebesar
+                        <b>{best_mae:,.2f}</b>, RMSE sebesar
+                        <b>{best_rmse:,.2f}</b>, dan R² sebesar
+                        <b>{best_r2 * 100:.2f}%</b>.
+
+                        Dengan hasil tersebut, model dapat digunakan
+                        untuk melakukan estimasi volume kendaraan
+                        berdasarkan fitur waktu dan kondisi cuaca.
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+            else:
+
+                st.warning(
+                    "Data evaluasi tidak memiliki nilai metrik numerik yang valid."
+                )
+
+        else:
+
+            st.error(
+                "Kolom evaluasi tidak lengkap. "
+                "Dibutuhkan Model, MAE, RMSE, dan R2."
+            )
+
+    else:
+
+        st.warning(
+            "Data perbandingan model tidak ditemukan atau kosong."
+        )
+
+    st.caption(
+        "Evaluation Insights dibuat otomatis berdasarkan hasil "
+        "evaluasi model yang sudah tersimpan. Tidak melakukan "
+        "training ulang."
     )
 
-    st.write(
-        f"Berdasarkan hasil evaluasi, algoritma "
-        f"**{metrics['algorithm']}** dipilih sebagai "
-        f"model terbaik karena menghasilkan nilai "
-        f"RMSE paling rendah dibandingkan model lainnya."
-    )
 
-
-# ==================================================
-# 7. HALAMAN TENTANG PROJECT
-# ==================================================
+# =========================================================
+# 8. HALAMAN TENTANG PROJECT
+# =========================================================
 
 elif halaman == "ℹ️ Tentang Project":
-
-    # HEADER
 
     st.markdown(
         '<div class="main-title">'
@@ -932,14 +1122,7 @@ elif halaman == "ℹ️ Tentang Project":
         unsafe_allow_html=True
     )
 
-
-    # ----------------------------------------------
-    # DESKRIPSI PROJECT
-    # ----------------------------------------------
-
-    st.markdown(
-        "## 🚦 TRAFFIC VOLUME PREDICTION"
-    )
+    st.markdown("## 🚦 TRAFFIC VOLUME PREDICTION")
 
     st.write(
         """
@@ -951,38 +1134,20 @@ elif halaman == "ℹ️ Tentang Project":
         """
     )
 
-
     st.divider()
 
+    st.markdown("## 📂 INFORMASI DATASET")
 
-    # ----------------------------------------------
-    # INFORMASI DATASET
-    # ----------------------------------------------
-
-    st.markdown(
-        "## 📂 INFORMASI DATASET"
-    )
-
-    st.markdown(
-        "**Metro Interstate Traffic Volume**"
-    )
+    st.markdown("**Metro Interstate Traffic Volume**")
 
     st.write(
         "Dataset berisi informasi volume lalu lintas "
         "beserta kondisi cuaca dan waktu pengamatan."
     )
 
-
     st.divider()
 
-
-    # ----------------------------------------------
-    # TEKNOLOGI
-    # ----------------------------------------------
-
-    st.markdown(
-        "## ⚙️ TEKNOLOGI YANG DIGUNAKAN"
-    )
+    st.markdown("## ⚙️ TEKNOLOGI YANG DIGUNAKAN")
 
     col1, col2 = st.columns(2)
 
@@ -1004,17 +1169,9 @@ elif halaman == "ℹ️ Tentang Project":
         - Streamlit
         """)
 
-
     st.divider()
 
-
-    # ----------------------------------------------
-    # FITUR PREDIKSI
-    # ----------------------------------------------
-
-    st.markdown(
-        "## 📌 FITUR PREDIKSI"
-    )
+    st.markdown("## 📌 FITUR PREDIKSI")
 
     st.write("""
     1. Jam pengamatan.
@@ -1027,17 +1184,9 @@ elif halaman == "ℹ️ Tentang Project":
     8. Informasi hari libur.
     """)
 
-
     st.divider()
 
-
-    # ----------------------------------------------
-    # TUJUAN PROJECT
-    # ----------------------------------------------
-
-    st.markdown(
-        "## 🎯 TUJUAN PROJECT"
-    )
+    st.markdown("## 🎯 TUJUAN PROJECT")
 
     st.write(
         "Membangun sistem prediksi volume kendaraan "
@@ -1047,9 +1196,9 @@ elif halaman == "ℹ️ Tentang Project":
     )
 
 
-# ==================================================
-# 8. FOOTER
-# ==================================================
+# =========================================================
+# 9. FOOTER
+# =========================================================
 
 st.markdown("""
 <div class="footer">
